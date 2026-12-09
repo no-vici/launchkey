@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/launchkey.svg" width="96" alt="launchkey logo">
+</p>
+
 # launchkey
 
 A minimal, sub-10ms TUI Floating Popup application launcher for Linux (Wayland/Sway/Hyprland) and macOS, built with `ratatui`, `crossterm`, and `nucleo-matcher`.
