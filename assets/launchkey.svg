@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Outer keycap base (3D bevel) -->
+  <rect x="8" y="8" width="112" height="112" rx="22" fill="#27272a" stroke="#f59e0b" stroke-width="4"/>
+  <!-- Keycap top surface -->
+  <rect x="18" y="14" width="92" height="88" rx="14" fill="#18181b" stroke="#52525b" stroke-width="2.5"/>
+  <!-- Launch / fast-run arrow & prompt -->
+  <path d="M40 76L64 30l24 46-24-12z" fill="none" stroke="#e4e4e7" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M64 30v34" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Thruster / speed spark -->
+  <line x1="54" y1="84" x2="74" y2="84" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Subtle keycap label -->
+  <text x="64" y="114" text-anchor="middle" font-family="monospace, sans-serif" font-size="11" font-weight="bold" fill="#f59e0b" letter-spacing="1.5">LAUNCH</text>
+</svg>

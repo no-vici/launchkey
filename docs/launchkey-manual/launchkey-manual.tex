@@ -1,0 +1,144 @@
+\setuppapersize[A4]
+\setuplayout[
+  location=middle,
+  width=middle,
+  height=middle,
+  topspace=0.95cm,
+  bottomspace=1.5cm,
+  header=0.6cm,
+  headerdistance=1.0cm
+]
+
+\setupbodyfont[pagella, 11pt]
+\setuphead[section][style=\bfa]
+\setuphead[title][align=middle]
+\setupitemize[each][indentnext=no]
+
+\setupinteraction[
+  state=start,
+  title={Launchkey Manual},
+  subtitle={A sub-10ms TUI floating popup application launcher for Linux and macOS (Version 0.1.0)},
+  author={Launchkey Contributors},
+  subject={User manual and keyboard shortcut reference for the Launchkey TUI launcher},
+  keyword={Launchkey, Rust, TUI, Sway, Wayland, launcher, dmenu, keyboard shortcuts, manual},
+]
+
+\placebookmarks[section,subsection]
+\setupinteractionscreen[option=bookmark]
+
+\usemodule[tikz]
+\usetikzlibrary[backgrounds,calc]
+
+\def\keystroke#1{%
+  \starttikzpicture[baseline=(key.base), very thin, line cap=round, black, rounded corners=0pt]%
+    \node [draw, fill=white, fill opacity=1, rectangle, rounded corners=2pt, inner sep=1pt, minimum width=1.2em, font=\ss\tfx] (key) {#1\strut};
+    \startscope[on background layer]
+      \draw [rounded corners=1pt, fill=white] ($ (key.north west) + (-2pt, 2pt) $) rectangle ($ (key.south east) + (2pt, -2pt) $);
+      \fill [gray!60] ($ (key.south west) + (2pt, 0.1pt) $) -- ($ (key.south west) + (-1pt, -2pt) $)
+                  -- ($ (key.south east) + (1pt, -2pt) $)  -- ($ (key.south east) + (-2pt, 0.1pt) $) -- cycle;
+      \fill [gray!60] ($ (key.south east) + (-0.1pt, 2pt) $) -- ($ (key.south east) + (2pt, -1pt) $)
+                  -- ($ (key.north east) + (2pt, 1pt) $)    -- ($ (key.north east) + (-0.1pt, -2pt) $) -- cycle;
+    \stopscope
+    \draw ($ (key.north west) + (0.1pt, -2pt) $) -- ($ (key.north west) + (-2pt, 1pt) $);
+    \draw ($ (key.north west) + (2pt, -0.1pt) $) -- ($ (key.north west) + (-1pt, 2pt) $);
+    \draw ($ (key.north east) + (-0.1pt, -2pt) $) -- ($ (key.north east) + (2pt, 1pt) $);
+    \draw ($ (key.north east) + (-2pt, -0.1pt) $) -- ($ (key.north east) + (1pt, 2pt) $);
+    \draw ($ (key.south west) + (0.1pt, 2pt) $) -- ($ (key.south west) + (-2pt, -1pt) $);
+    \draw ($ (key.south west) + (2pt, 0.1pt) $) -- ($ (key.south west) + (-1pt, -2pt) $);
+    \draw ($ (key.south east) + (-0.1pt, 2pt) $) -- ($ (key.south east) + (2pt, -1pt) $);
+    \draw ($ (key.south east) + (-2pt, 0.1pt) $) -- ($ (key.south east) + (-1pt, -2pt) $);
+  \stoptikzpicture%
+}
+
+\def\pagenum#1{%
+  \keystroke{#1}%
+}
+\setuppagenumbering[state=start, location={header,middle}, command=\pagenum]
+
+\startluacode
+  interfaces.definecommand("keycombo", {
+    arguments = { { "content", "string" } },
+    macro = function(spec)
+      local first = true
+      for part in string.gmatch(spec, "[^+]+") do
+        if part ~= "" then
+          if not first then context("+") end
+          context("\\keystroke{") context(part) context("}")
+          first = false
+        end
+      end
+    end,
+  })
+\stopluacode
+
+\starttext
+
+\startalignment[middle]
+  \title{Launchkey Manual}
+  \blank[small]
+  \midaligned{\externalfigure[../../assets/launchkey.svg][width=2.2cm]}
+  \blank[small]
+  \it{A sub-10ms TUI floating popup application launcher for Linux and macOS (Version 0.1.0)}
+\stopalignment
+
+\blank[medium]
+
+\section{Overview}
+
+{\bf Launchkey} is a minimal, keyboard-first application launcher designed to run inside a lightweight floating terminal popup (such as {\tt foot} on Sway/Wayland). It scans XDG {\tt .desktop} entries, ranks results with {\tt nucleo-matcher} and Frecency history, and detaches launched applications cleanly via {\tt setsid()}.
+
+\section{Installation (Manjaro / Arch)}
+
+Run the included install script from the repository root:
+
+\starttyping
+./scripts/arch-install.sh
+\stoptyping
+
+To uninstall:
+
+\starttyping
+./scripts/arch-uninstall.sh
+\stoptyping
+
+\section{Sway Floating Popup Configuration}
+
+Add the following rules to {\tt ~/.config/sway/config}:
+
+\starttyping
+for_window [app_id="launchkey"] {
+    floating enable
+    sticky enable
+    border pixel 2
+    resize set 600 340
+    move position center
+}
+
+bindsym $mod+space exec foot --app-id=launchkey -W 60x16 launchkey
+\stoptyping
+
+\section{Prefix Modes \& CLI}
+
+\startitemize[packed]
+\item {\bf App Launcher (default)}: Type to fuzzy-search {\tt .desktop} applications.
+\item {\bf Quick Calculator ({\tt =})}: Prefix with {\tt =} (e.g. {\tt = 1250 * 1.08}). Press \keystroke{Enter} to copy the result to clipboard ({\tt wl-copy} / {\tt pbcopy} / {\tt xclip}).
+\item {\bf Shell Command ({\tt !})}: Prefix with {\tt !} (e.g. {\tt ! pkill -f waybar}) to run a detached background command.
+\item {\bf Dmenu Mode ({\tt --dmenu})}: Pipe newline-separated items to {\tt stdin}; the selected item is printed to {\tt stdout}.
+\item {\bf Permanent Command Overrides}: Press \keycombo{Ctrl+e} on any application to open the multi-line command editor (\keystroke{Left}/\keystroke{Right}, \keystroke{Home}/\keycombo{Ctrl+a}, \keystroke{End}/\keycombo{Ctrl+e}, \keystroke{Backspace}/\keystroke{Delete}) and save custom commands permanently to {\tt \~/.config/launchkey/overrides.json}. Only user-edited commands are stored; newly installed apps are discovered automatically.
+\stopitemize
+
+\section{Keyboard Shortcuts}
+
+\starttabulate[|l|p(0.6\textwidth)|]
+\NC \bf Key \NC \bf Action \NC\NR
+\HL
+\NC \keycombo{Ctrl+j} / \keycombo{Ctrl+n} / \keystroke{Down} \NC Move selection down \NC\NR
+\NC \keycombo{Ctrl+k} / \keycombo{Ctrl+p} / \keystroke{Up} \NC Move selection up \NC\NR
+\NC \keystroke{Enter} \NC Launch app / copy calc result / run shell / print dmenu item \NC\NR
+\NC \keycombo{Shift+Enter} \NC Force launch inside {\tt \$TERMINAL -e} \NC\NR
+\NC \keycombo{Ctrl+e} \NC Edit launch command \& save permanently to {\tt overrides.json} \NC\NR
+\NC \keycombo{Ctrl+u} \NC Clear search query \NC\NR
+\NC \keystroke{Esc} / \keycombo{Ctrl+c} \NC Quit launchkey \NC\NR
+\stoptabulate
+
+\stoptext
